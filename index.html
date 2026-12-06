@@ -630,7 +630,7 @@ if (datosFotosRumbia === null) {
 
   const { data: fotos, error: errorFotos } = await supabaseRumbia
     .from("fotografias_rumbia")
-    .select("id,nombre_archivo,ruta_archivo,lat,lng,descripcion,calle_id,orden,calles_rumbia(nombre)")
+    .select("id,nombre_archivo,ruta_archivo,lat,lng,descripcion,calle_id,orden,calle:calles_rumbia(nombre)")
     .order("orden", { ascending: true });
 
   if (errorFotos) {
@@ -1180,6 +1180,7 @@ async function mostrarRumbiaStreet(lng, lat, idPeticion) {
   }
 
   const ordenCalles = [
+    "Jirón León Pinelo",
     "San Martín de Porres",
     "Miguel Grau",
     "Nazarenas",
