@@ -1241,12 +1241,18 @@ async function mostrarRumbiaStreet(lng, lat, idPeticion) {
 
   const fotoInicial = resultado.foto;
 
-  let indiceActual = fotosRecorrido.findIndex(
+  // El recorrido de navegación se limita a la calle de la fotografía elegida.
+  // Así, al llegar a la última imagen, nunca salta a otra calle independiente.
+  const fotosDeEstaCalle = fotosRecorrido
+    .filter(foto => foto.calle_id === fotoInicial.calle_id)
+    .sort((a, b) => Number(a.orden) - Number(b.orden));
+
+  let indiceActual = fotosDeEstaCalle.findIndex(
     foto => foto.id === fotoInicial.id
   );
 
-  if (indiceActual < 0) {
-    throw new Error("No se pudo localizar la fotografía seleccionada.");
+  if (indiceActual < 0 || fotosDeEstaCalle.length === 0) {
+    throw new Error("No se pudo localizar el recorrido de fotografías de esta calle.");
   }
 
   contenedorMapillary.replaceChildren();
@@ -1289,7 +1295,7 @@ async function mostrarRumbiaStreet(lng, lat, idPeticion) {
     "padding:12px;color:white;background:#087443;font-size:13px;text-align:center;";
 
   function mostrarFotoActual() {
-    const foto = fotosRecorrido[indiceActual];
+    const foto = fotosDeEstaCalle[indiceActual];
 
     if (!foto) {
       console.error("No existe una fotografía en el índice:", indiceActual);
@@ -1317,7 +1323,7 @@ async function mostrarRumbiaStreet(lng, lat, idPeticion) {
 
     flechaAnterior.disabled = indiceActual === 0;
     flechaSiguiente.disabled =
-      indiceActual === fotosRecorrido.length - 1;
+      indiceActual === fotosDeEstaCalle.length - 1;
 
     flechaAnterior.style.opacity =
       flechaAnterior.disabled ? "0.35" : "1";
@@ -1327,7 +1333,7 @@ async function mostrarRumbiaStreet(lng, lat, idPeticion) {
 
     estadoGeoVistaTexto(
       "Fotografía " + (indiceActual + 1) +
-      " de " + fotosRecorrido.length +
+      " de " + fotosDeEstaCalle.length +
       " · " + foto.calle.nombre
     );
   }
@@ -1340,7 +1346,7 @@ async function mostrarRumbiaStreet(lng, lat, idPeticion) {
   });
 
   flechaSiguiente.addEventListener("click", () => {
-    if (indiceActual < fotosRecorrido.length - 1) {
+    if (indiceActual < fotosDeEstaCalle.length - 1) {
       indiceActual++;
       mostrarFotoActual();
     }
